@@ -40,12 +40,14 @@ function VideoSection() {
     };
 
     const updateDuration = () => {
-      setDuration(video.duration);
+      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
     };
 
     video.addEventListener('timeupdate', updateTime);
     video.addEventListener('loadedmetadata', updateDuration);
     video.addEventListener('durationchange', updateDuration);
+    // Metadata can arrive before this component hydrates, especially with a cached video.
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) updateDuration();
 
     return () => {
       video.removeEventListener('timeupdate', updateTime);
@@ -121,8 +123,8 @@ function VideoSection() {
 
   const skipForward = () => {
     const video = videoRef.current;
-    if (!video) return;
-    const newTime = Math.min(duration, video.currentTime + 10);
+    if (!video || !Number.isFinite(video.duration)) return;
+    const newTime = Math.min(video.duration, video.currentTime + 10);
     video.currentTime = newTime;
     setCurrentTime(newTime);
   };

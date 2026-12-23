@@ -121,6 +121,11 @@ try {
     const video = page.locator('video');
     await video.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('video').readyState >= 1);
+    await page.waitForFunction(() => {
+      const video = document.querySelector('video');
+      const slider = document.querySelector('input[aria-label="Position de lecture"]');
+      return Number.isFinite(video.duration) && video.duration > 0 && Math.abs(Number(slider?.max) - video.duration) < 0.01;
+    }, null, { timeout: 10000 });
     const volume = page.getByRole('button', { name: 'Activer le son' });
     const volumeBox = await volume.boundingBox();
     assert(volumeBox && volumeBox.x + volumeBox.width <= viewport.width + 1, 'Video controls fit the viewport');
