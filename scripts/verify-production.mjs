@@ -23,6 +23,7 @@ try {
     const html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     assert.match(html, /<html[^>]*lang="fr"/);
     assert.match(html, /<main>[\s\S]+<\/main>/);
+    assert.equal((html.match(/<main\b/g) || []).length, 1, `${route}: single main landmark`);
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.match(html, /<button[^>]*disabled=""[^>]*aria-label="English/);
     if (route === '/') {
@@ -32,14 +33,28 @@ try {
       assert.match(html, /<video[^>]*poster="[^"]+"/);
     }
     if (route === '/services') {
-      for (const id of ['01', '02', '03']) {
-        assert(html.includes(`id="service-${id}"`));
-        assert(html.includes(`id="panel-${id}"`));
+      const descriptions = {
+        '01': [
+          'Profitez de notre réseau mondial de partenaires pour des solutions de transport sur mesure, offrant des délais compétitifs et une fiabilité inégalée.',
+          "Nous proposons des solutions de transport maritime fiables et compétitives vers toutes les destinations internationales. Grâce à notre réseau de partenaires et de compagnies maritimes, nous assurons l'acheminement sécurisé de vos marchandises, quel que soit leur volume.",
+          'Nous proposons des solutions de transport aérien rapides et efficaces vers toutes les destinations internationales, avec des offres compétitives adaptées à vos besoins.',
+          'Nous proposons des solutions de transport routier fiables et flexibles, adaptées à vos besoins au niveau national et international.',
+        ],
+        '02': ["Nous assurons une gestion complète et rigoureuse de vos formalités douanières, en garantissant un suivi précis et conforme à la réglementation en vigueur. Grâce à l'expertise de nos partenaires spécialisés dans le domaine du transit, nous facilitons toutes vos opérations d'import et d'export, en réduisant les délais et en optimisant les coûts."],
+        '03': ["Nous accompagnons les entreprises à travers des services de consultation et de formation stratégique dans les domaines du transport et de la logistique internationale. Grâce à notre expertise et à celle de nos partenaires, nous aidons nos clients à optimiser leurs opérations, renforcer leurs compétences et assurer la conformité de leurs activités."],
+      };
+      for (const [id, expected] of Object.entries(descriptions)) {
+        assert.match(html, new RegExp(`id="service-${id}"[^>]*aria-expanded="true"[^>]*disabled=""`));
+        const openingTag = html.match(new RegExp(`<div[^>]*id="panel-${id}"[^>]*>`))?.[0];
+        assert(openingTag, `Panel ${id} exists in server HTML`);
+        assert.doesNotMatch(openingTag, /\b(?:aria-hidden="true"|inert="")/, `Panel ${id} is accessible without JavaScript`);
+        const panelStart = html.indexOf(openingTag);
+        const nextHeader = html.indexOf(`id="service-0${Number(id) + 1}"`, panelStart);
+        const panelText = html.slice(panelStart, nextHeader === -1 ? undefined : nextHeader).replaceAll('&#x27;', "'");
+        for (const description of expected) {
+          assert(panelText.includes(description), `Complete service ${id} description is in server HTML`);
+        }
       }
-      assert.match(html, /id="service-01"[^>]*aria-expanded="true"/);
-      assert.match(html, /id="service-02"[^>]*aria-expanded="false"/);
-      // Check real panel text in HTML, excluding React's serialized scripts.
-      for (const text of ['Gestion Douanière', 'Consultation', 'Transport']) assert(html.includes(text));
     }
     for (const match of html.matchAll(/(?:src|href)="(\/(?:_next\/|media\/)[^"]+)"/g)) {
       assets.add(match[1].replaceAll('&amp;', '&'));

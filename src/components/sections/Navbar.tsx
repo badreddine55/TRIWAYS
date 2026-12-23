@@ -182,6 +182,10 @@ export default function Navbar() {
 
             {/* ── Mobile Hamburger ── */}
             <button
+              type="button"
+              aria-label={isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
               onClick={() => setMobileMenuPath(isMobileMenuOpen ? null : pathname)}
               className={`lg:hidden p-2 rounded-lg transition-colors ${
                 isScrolled || !isHome
@@ -211,6 +215,7 @@ export default function Navbar() {
             />
 
             <motion.div
+              id="mobile-navigation"
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}

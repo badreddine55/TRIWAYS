@@ -2,6 +2,12 @@
 
 Date: 10 November 2026. Status: **Awaiting owner approval. No website code changed.**
 
+## Migration checkpoint — 23 December 2026
+
+Step 1 was approved and Step 2 of the Next.js App Router migration has been implemented and verified locally. Build, lint, TypeScript, standalone packaging, production and desktop/mobile Chromium tests pass. The four existing routes are prerendered and the French service descriptions are present in server-generated HTML. The gallery assets are unchanged. See [the conversation handoff](../docs/CONVERSATION-HANDOFF.md) for technical evidence and the remaining approval gate.
+
+Step 3 (technical SEO, verified company data, contact delivery and the VM hosting guide) requires explicit owner approval. Phase 0 below records the original Vite site audit and provisional keyword ownership plan. Its keyword scores, research evidence, and page-by-page approval checklist are still pending. Search Console metrics remain **No data**.
+
 ## Project understanding
 
 TRIWAYS presents national/international transport (road, sea, air), customs management through specialist partners, and consulting/training. The code suggests a Moroccan B2B audience and an enquiry/quotation goal; these are working interpretations, not owner-confirmed targeting decisions. The current stack is React 19, Vite 7, React Router 7, Tailwind and react-helmet-async. French is the default; English is selected through localStorage on the same URLs. Site age, authority, qualified-lead definition and priority service are unconfirmed.

@@ -81,22 +81,23 @@ interface ServiceItem {
   }>;
 }
 
-function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem; isOpen: boolean; onToggle: () => void }) {
+function ServiceAccordion({ service, isOpen, enhanced, navigating, onToggle }: {
+  service: ServiceItem;
+  isOpen: boolean;
+  enhanced: boolean;
+  navigating: boolean;
+  onToggle: () => void;
+}) {
   const hasSubsections = service.subsections && service.subsections.length > 0;
-  const handleSubsectionClick = (sub: NonNullable<ServiceItem['subsections']>[number]) => {
-    const id = sub.action?.state.openServiceId ?? '01';
-    window.history.pushState(null, '', `#service-${id}`);
-    window.dispatchEvent(new Event('triways:navigate'));
-  };
-
   return (
     <div className="border-b border-white/10 last:border-b-0">
       {/* Header */}
       <button
         type="button"
         id={`service-${service.id}`}
-        aria-expanded={isOpen}
+        aria-expanded={enhanced ? isOpen : true}
         aria-controls={`panel-${service.id}`}
+        disabled={!enhanced}
         onClick={onToggle}
         className="w-full scroll-mt-28 py-5 md:py-8 lg:py-10 flex items-center justify-between group hover:bg-white/[0.02] transition-colors px-4 sm:px-6 lg:px-12 xl:px-20"
       >
@@ -122,7 +123,7 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
         </div>
 
         {/* Toggle Icon */}
-        <div className={`w-7 h-7 md:w-12 md:h-12 rounded-full border flex items-center justify-center transition-all duration-300 shrink-0 ml-3 md:ml-4 ${isOpen ? 'border-indigo-500 bg-indigo-500/10' : 'border-slate-700 group-hover:border-slate-500'}`}>
+        <div className={`service-toggle-icon w-7 h-7 md:w-12 md:h-12 rounded-full border flex items-center justify-center transition-all duration-300 shrink-0 ml-3 md:ml-4 ${isOpen ? 'border-indigo-500 bg-indigo-500/10' : 'border-slate-700 group-hover:border-slate-500'}`}>
           {isOpen ? (
             <Minus size={14} className="text-indigo-400 md:w-5 md:h-5" />
           ) : (
@@ -136,10 +137,10 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
           <motion.div
             initial={false}
             animate={{ height: isOpen ? 'auto' : 0 }}
-            aria-hidden={!isOpen}
-            inert={!isOpen}
+            aria-hidden={enhanced ? !isOpen : undefined}
+            inert={enhanced && !isOpen}
             id={`panel-${service.id}`}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: navigating ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="service-panel overflow-hidden"
           >
             <div className="px-4 sm:px-6 lg:px-12 xl:px-20 pb-10 md:pb-16 lg:pb-20">
@@ -178,11 +179,10 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
                   {/* 3 Subsections Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
                     {service.subsections?.map((sub, sIndex) => (
-                      <motion.button
-                        type="button"
+                      <motion.a
                         key={sub.id}
                         id={sub.id}
-                        onClick={() => handleSubsectionClick(sub)}
+                        href={`#service-${sub.action?.state.openServiceId ?? '01'}`}
                         initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         whileHover={{ scale: 1.02 }}
@@ -214,7 +214,7 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
 
                         {/* Hover accent line */}
                         <div className="absolute bottom-0 left-0 w-0 h-0.5 md:h-1 bg-gradient-to-r from-indigo-500 to-cyan-500 group-hover:w-full transition-all duration-500 rounded-b-xl md:rounded-b-2xl" />
-                      </motion.button>
+                      </motion.a>
                     ))}
                   </div>
 
@@ -300,28 +300,50 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
 }
 
 function ServiceList({ items }: { items: ServiceItem[] }) {
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const [selection, setSelection] = useState<{
+    openId: string | null;
+    navigation: { hash: string } | null;
+    enhanced: boolean;
+  }>({ openId: items[0]?.id ?? null, navigation: null, enhanced: false });
+
   useEffect(() => {
     const syncSelection = (event?: Event) => {
+      if (window.location.pathname !== '/services') return;
       const hash = event instanceof CustomEvent ? event.detail.hash : window.location.hash;
       const match = hash.match(/^#service-(01|02|03)$/);
-      setOpenId(match?.[1] ?? items[0]?.id ?? null);
+      setSelection({
+        openId: match?.[1] ?? items[0]?.id ?? null,
+        navigation: { hash },
+        enhanced: true,
+      });
     };
     syncSelection();
     window.addEventListener('hashchange', syncSelection);
+    window.addEventListener('popstate', syncSelection);
     window.addEventListener('triways:navigate', syncSelection);
     return () => {
       window.removeEventListener('hashchange', syncSelection);
+      window.removeEventListener('popstate', syncSelection);
       window.removeEventListener('triways:navigate', syncSelection);
     };
   }, [items]);
+
   useEffect(() => {
-    if (window.location.hash === `#service-${openId}`) {
-      // Wait for the previous panel's height animation before aligning the header.
-      const timer = window.setTimeout(() => document.getElementById(`service-${openId}`)?.scrollIntoView({ block: 'start', behavior: 'instant' }), 450);
-      return () => window.clearTimeout(timer);
-    }
-  }, [openId]);
+    if (!selection.navigation) return;
+    const { hash } = selection.navigation;
+    let frame = requestAnimationFrame(() => {
+      // Allow the router and the zero-duration panel transition to finish layout.
+      frame = requestAnimationFrame(() => {
+        if (window.location.pathname !== '/services') return;
+        if (hash === `#service-${selection.openId}`) {
+          document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        } else if (!hash) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selection]);
 
   return (
     <motion.div
@@ -330,13 +352,20 @@ function ServiceList({ items }: { items: ServiceItem[] }) {
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.8 }}
       className="border-t border-white/10 w-full"
+      style={{ overflowAnchor: selection.navigation ? 'none' : 'auto' }}
     >
       {items.map((service) => (
         <ServiceAccordion
           key={service.id}
           service={service}
-          isOpen={openId === service.id}
-          onToggle={() => setOpenId((currentId) => currentId === service.id ? null : service.id)}
+          isOpen={selection.openId === service.id}
+          enhanced={selection.enhanced}
+          navigating={selection.navigation !== null}
+          onToggle={() => setSelection((current) => ({
+            ...current,
+            openId: current.openId === service.id ? null : service.id,
+            navigation: null,
+          }))}
         />
       ))}
     </motion.div>

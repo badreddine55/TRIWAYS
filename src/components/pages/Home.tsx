@@ -198,7 +198,9 @@ function VideoSection() {
             {/* Controls Overlay */}
             <div
               className={`absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 transition-opacity duration-300 ${
-                (showControls || !isPlaying || isDragging) ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                (showControls || !isPlaying || isDragging)
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto'
               }`}
             >
               {/* Top Bar */}
@@ -222,6 +224,7 @@ function VideoSection() {
                   <div className="relative h-2 bg-white/20 rounded-full cursor-pointer overflow-hidden">
                     <input
                       type="range"
+                      aria-label="Position de lecture"
                       min={0}
                       max={duration || 100}
                       step={0.1}
@@ -249,6 +252,7 @@ function VideoSection() {
                   <div className="flex items-center gap-3">
                     {/* Play/Pause */}
                     <motion.button
+                      aria-label={isPlaying ? 'Mettre en pause' : 'Lire la vidéo'}
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={togglePlay}
@@ -264,6 +268,7 @@ function VideoSection() {
                       onClick={stopVideo}
                       className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all"
                       title="Stop"
+                      aria-label="Arrêter la vidéo"
                     >
                       <div className="w-3 h-3 bg-current rounded-sm" />
                     </motion.button>
@@ -275,6 +280,7 @@ function VideoSection() {
                       onClick={skipBackward}
                       className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all"
                       title="Back 10s"
+                      aria-label="Reculer de 10 secondes"
                     >
                       <SkipBack size={18} />
                     </motion.button>
@@ -286,6 +292,7 @@ function VideoSection() {
                       onClick={skipForward}
                       className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all"
                       title="Forward 10s"
+                      aria-label="Avancer de 10 secondes"
                     >
                       <SkipForward size={18} />
                     </motion.button>
@@ -297,6 +304,7 @@ function VideoSection() {
                       onClick={restartVideo}
                       className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all"
                       title="Restart"
+                      aria-label="Relancer la vidéo"
                     >
                       <RotateCcw size={18} />
                     </motion.button>
@@ -305,6 +313,7 @@ function VideoSection() {
                   <div className="flex items-center gap-3">
                     {/* Volume */}
                     <button
+                      aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
                       onClick={toggleMute}
                       className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-all"
                     >

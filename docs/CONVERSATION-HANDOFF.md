@@ -4,11 +4,10 @@ Updated: 23 December 2026. Read this file first, then `seo/SEO-PROGRESS.md` and 
 
 ## Current status
 
-The user requested that all current work be saved to GitHub with this handoff so they can start a new conversation. This is a migration checkpoint, **not a declaration that Step 2 is fully verified**. Step 3 has not started.
+Step 1 was approved. Step 2 migration was implemented in commit `73a00a1` and its remaining browser, accessibility, dependency and documentation work was completed on local branch `codex/step-2-verification`. Step 3 remains pending explicit user approval.
 
 Repository: https://github.com/badreddine55/TRIWAYS
-Working branch: `codex/nextjs-migration`. The user also previously authorized merging everything into `main`.
-The interrupted migration was already in commit `e74550c`; this checkpoint contains build/lint/type fixes, navigation adjustments, production smoke tests, CI, and this document.
+Baseline before migration: `c1e2ab7`. The `main` and `origin/codex/nextjs-migration` refs both pointed to `73a00a1` at the start of Step 2 verification.
 
 ## User decisions and boundaries
 
@@ -42,35 +41,29 @@ The interrupted migration was already in commit `e74550c`; this checkpoint conta
 - Removed obsolete Vite fast-refresh lint dependency. npm/package-lock.json is the active package manager/lockfile; removed stale root pnpm-lock.yaml. Historical backup files remain untouched.
 - Added `scripts/verify-production.mjs` and `.github/workflows/ci.yml` (Node 24, npm ci, lint, build, typecheck, standalone packaging, production smoke tests).
 
-## Verification evidence and limits
+## Step 2 fixes and verification
 
-The previous work session successfully ran:
+- Reproduced the service 02 scroll offset, missed alignment on history navigation to service 01, and incorrect scroll restoration on plain `/services`. URL-driven selection now synchronizes with hash changes, back/forward and same-route link navigation. Panel layout settles before positioning the selected header, while manual accordion toggles retain their animation.
+- Without JavaScript, all three service descriptions and subservice content are visible and accessible. The server HTML keeps the headers disabled and expanded until hydration enables the single-open accordion and applies `aria-hidden`/`inert` to closed panels.
+- Added accessible names to the mobile menu, slideshow and video controls. The video controls remain available on touch screens and with keyboard focus even after the desktop auto-hide timeout. Removed the duplicate main landmark on the about page.
+- Updated the README and shadcn component configuration for the Next.js layout. The old WordPress deployment checklist is historical.
+- Resolved 19 reported npm advisories through compatible updates within existing dependency ranges, without changing Next.js 16.4.6. Added Playwright 1.66.1 and browser regression coverage to CI. Final `npm audit` reported zero known vulnerabilities.
+- Confirmed all 23 tracked gallery assets are identical to the pre-migration commit `c1e2ab7`.
 
-- `npm run lint`
-- `npm run build` (four routes prerendered)
-- `npm run typecheck`
-- `npm run package:standalone`
-- `npm run test:production`: all four routes HTTP 200, French HTML, titles, stable home H1, service panels in HTML, disabled EN, real HTTP 404 for unknown paths, 62 asset URLs, MP4/WebM byte-range requests.
+Verification on macOS with Node 24.24.0, npm 11.21.3, and Playwright Chromium:
 
-At the 23 December checkpoint, lint and TypeScript checks were rerun successfully on the current source. The earlier build and production-smoke passes preceded the final CustomEvent navigation adjustment. Do not describe them as verification of every final change. Temporary logs under `/tmp` are no longer available. Re-run the full checks on the current commit and inspect GitHub Actions before declaring Step 2 complete.
+- `npm run lint`, `npm run build`, `npm run typecheck`, `npm run package:standalone`, and `npm run test:production` pass. The four pages are prerendered and return HTTP 200, unknown routes return actual HTTP 404, 62 asset URLs return successfully, and both MP4 and WebM support byte-range requests. All six full French service and transport-mode descriptions are present in the server HTML. The home page has one stable H1 and the English control remains disabled.
+- `npm run test:browser` passes at 1440×900 and 375×812. It covers all four pages and images, all three home-service links, fragment reloads, same-route and cross-route back/forward navigation, plain services reset, interactive accordion, slideshow (including desktop autoplay), touch video playback and seeking, mobile navigation, contact selection, and service accessibility with JavaScript disabled. The browser reported no page errors.
+- Desktop/mobile visual review compared the production Next.js site against a freshly rebuilt Vite reference from `c1e2ab7` at 1440×900 and 375×812. Page widths, total page heights, section heights, images, typography and overall composition matched at both sizes. The Next page reveals important content immediately, correcting the old scroll-triggered visibility behavior. Animated elements and responsive image encoding can vary by capture timing; this is a visual comparison, not a pixel-level equivalence assertion.
+- GitHub Actions workflow runs 51320653094 and 51320652833 passed on the prior `73a00a1` checkpoint. The expanded CI workflow repeats the local checks and adds Chromium tests when the verification branch is pushed. Local results apply to the current source; do not claim the expanded remote CI passed until its run has been checked.
 
-Browser checks rendered the new home page and confirmed that clicking the customs service opened panel 02. **However, its final scroll position was incorrect** (the service header ended above the viewport). A plain services navigation also showed a possible selection timing issue. Fixes were applied (`scroll={false}` on home deep links and explicit destination hash in the same-route custom event), but were not browser-retested before this checkpoint.
+The build emits two non-blocking warnings for the existing `ss1.avif` and `ss2.avif` imports because Turbopack emits the original files without build-time encoding. These were visually checked and loaded during browser testing. No Lighthouse or Core Web Vitals score was measured.
 
-Full four-page desktop/mobile visual comparison remains unfinished. A saved Vite `dist/` was used locally as a baseline, but it is ignored by Git and may not exist in a new checkout. Screenshots, preview tabs and local servers are not reliable persistent evidence. Do not claim pixel parity or a Lighthouse score.
+Step 2 preserves the existing visible page copy, including the historical English gallery caption. Contact still lacks an H1 and retains the existing mailto form. Address those in the approved SEO/contact phase.
 
-Build warnings included Turbopack emitting existing AVIF imports without build-time encoding; image URLs passed the smoke checks. npm install reported 17 audit findings (1 low, 10 moderate, 6 high) in that session; these were not triaged or blindly auto-fixed. Reassess current dependency findings separately before deployment.
+## Next action
 
-## First tasks for the next conversation
-
-1. Inspect Git status and this checkpoint; use a `codex/` branch for continued work.
-2. Run the full verification commands below and inspect CI results.
-3. Re-test/fix deep links 01/02/03, direct reload with fragments, plain services default, same-route navigation, browser back/forward, and home mid-page → about scrolling to top.
-4. Re-test mobile menu open/close/navigation, slideshow, video controls and all images.
-5. Compare all four pages against the Vite version at desktop/mobile sizes. Preserve copy and design.
-6. Check no-JavaScript service accessibility: the layout's noscript CSS opens panels visually, while closed panels currently carry `aria-hidden`/`inert`. Resolve this mismatch without losing the server HTML content or interactive accordion accessibility.
-7. Strengthen smoke-test assertions if needed: current checks confirm panel IDs and service terms, not every complete description. Contact currently lacks an H1; assess under the planned SEO phase rather than silently rewriting copy.
-8. Replace the obsolete Vite template README with accurate Next instructions; document final Step 2 verification and update `seo/SEO-PROGRESS.md` only once completion is substantiated.
-9. Show results and STOP before Step 3.
+Present the Step 2 results to the user and wait for approval to start Step 3. Do not begin SEO metadata, schema, email delivery, or VM configuration work until approval is received. The page-by-page SEO checklist is still pending.
 
 ## Commands
 
@@ -83,10 +76,12 @@ npm run build
 npm run typecheck
 npm run package:standalone
 npm run test:production
+npx playwright install chromium
+npm run test:browser
 HOSTNAME=127.0.0.1 PORT=3000 npm run start:standalone
 ```
 
-Development: `npm run dev` (port 3000). The production smoke test starts and stops its own standalone server on port 4317 (`TEST_PORT` can override it). Build-time Google font fetching requires network access. Do not commit `.next`, node_modules, temporary logs, secrets, or local preview output.
+Development: `npm run dev` (port 3000). The production smoke test and browser test start and stop local standalone servers on ports 4317 (`TEST_PORT`) and 4318 (`BROWSER_TEST_PORT`). In this Mac session the official standalone Node runtime was extracted to `/tmp/triways-node` and Playwright browsers to `/tmp/triways-playwright` because system npm was unavailable. These temporary tool paths may need to be recreated in a new session. Build-time Google font fetching requires network access. Do not commit `.next`, node_modules, temporary logs, secrets, or local preview output.
 
 For deployment, transfer the packaged `.next/standalone/` directory and run its `server.js` using a compatible OS/architecture and Node version. Full VM deployment documentation is intentionally deferred to Step 3. A precise minimum build RAM was not measured; recommend building in CI and transferring the artifact. If building on the VM, budget at least 4 GB as a practical starting point (8 GB provides headroom), not a guaranteed measured minimum.
 
@@ -110,4 +105,4 @@ Earlier requests covered broken image paths, brand logo integration, performance
 
 ## Suggested opening message for the new conversation
 
-“Read docs/CONVERSATION-HANDOFF.md and seo/SEO-PROGRESS.md. Continue Step 2 from the current GitHub checkpoint, finish navigation and visual verification, run the build/tests, and report results. Do not start Step 3 or touch src/assets/gallery/.”
+“Read docs/CONVERSATION-HANDOFF.md and seo/SEO-PROGRESS.md, check the current verification branch and user approval status, and keep all gallery assets intact. Step 3 requires explicit approval and verified business facts.”

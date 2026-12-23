@@ -211,6 +211,7 @@ export default function Hero() {
         {/* Bottom Controls */}
         <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex items-center gap-6 z-20">
           <motion.button
+            aria-label="Diapositive précédente"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => { prevSlide(); setIsAutoPlaying(false); }}
@@ -223,6 +224,8 @@ export default function Hero() {
             {slides.map((_, index) => (
               <button
                 key={index}
+                aria-label={`Diapositive ${index + 1}`}
+                aria-pressed={index === currentSlide}
                 onClick={() => { setCurrentSlide(index); setIsAutoPlaying(false); }}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   index === currentSlide
@@ -234,6 +237,7 @@ export default function Hero() {
           </div>
 
           <motion.button
+            aria-label="Diapositive suivante"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => { nextSlide(); setIsAutoPlaying(false); }}

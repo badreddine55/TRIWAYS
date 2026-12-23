@@ -774,14 +774,14 @@ export default function QuiSommesNous() {
         <NoiseOverlay opacity={0.08} />
       </div>
 
-      <main className="relative z-10">
+      <div className="relative z-10">
         <Hero />
         <MissionStatement />
         <CEOQuote />
         <ServicesDetail />
         <WhyChooseUs />
         <GallerySection />
-      </main>
+      </div>
     </div>
   );
 }

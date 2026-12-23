@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main>{children}</main>
           <Footer />
         </div>
-        <noscript><style>{`.service-panel { height: auto !important; overflow: visible !important; }`}</style></noscript>
+        <noscript><style>{`.service-panel { height: auto !important; overflow: visible !important; } .service-toggle-icon { display: none; }`}</style></noscript>
       </body>
     </html>
   );

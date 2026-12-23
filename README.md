@@ -1,74 +1,48 @@
-# React + TypeScript + Vite
+# TRIWAYS Logistics
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+French-language logistics website built with Next.js App Router, React, TypeScript, Tailwind CSS and Framer Motion.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 24 LTS and npm. The project uses `package-lock.json` to pin its dependencies.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:3000](http://localhost:3000).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Production verification
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The build downloads the existing Google fonts. Run it with network access.
+
+```sh
+npm run lint
+npm run build
+npm run typecheck
+npm run package:standalone
+npm run test:production
+npx playwright install chromium
+npm run test:browser
 ```
-# TRIWAYS
+
+The production and browser tests start and stop their own local standalone servers. The browser test uses Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` only if an existing compatible browser executable is needed.
+
+After packaging, run the standalone server locally:
+
+```sh
+HOSTNAME=127.0.0.1 PORT=3000 npm run start:standalone
+```
+
+## Pages and project structure
+
+- `src/app/` contains the four public routes (`/`, `/services`, `/qui-sommes-nous`, `/contact`), the shared layout and 404 page.
+- `src/components/pages/` and `src/components/sections/` contain the existing page and section designs.
+- `src/lib/translations.ts` contains French and future English copy.
+- `src/assets/` contains brand, photography and other imported media. Gallery images are maintained separately by the owner.
+- `public/media/` contains MP4 and WebM versions of the company video.
+- `scripts/` contains standalone packaging and production verification.
+- `seo/SEO-PROGRESS.md` and `docs/CONVERSATION-HANDOFF.md` describe the project plan and state.
+
+The production output is a Node.js standalone server for VM hosting. The old WordPress deployment checklist and ZIP archive refer to the previous Vite deployment. The Node VM deployment guide is planned for Step 3.
