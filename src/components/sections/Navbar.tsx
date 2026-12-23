@@ -25,44 +25,9 @@ function WhatsAppIcon({ size = 17 }: { size?: number }) {
   );
 }
 
-export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const pathname = usePathname();
+const LangSwitcher = ({ dark = false }: { dark?: boolean }) => {
   const { lang } = useLang();
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
-
-  const isHome = pathname === '/';
-  const isOverHero = isHome && !isScrolled;
-  const isActive = (path: string) => pathname === path;
-  const navData = translations[lang].nav;
-
-  const { number, message } = translations[lang].hero.whatsapp;
-  const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-
-  const navLinks = [
-    { path: '/', label: navData.home },
-    { path: '/qui-sommes-nous', label: navData.about },
-    { path: '/services', label: navData.services },
-    { path: '/contact', label: navData.contact },
-  ];
-
-  const socialLinks = [
-    { Icon: Instagram, href: 'https://www.instagram.com/triways_logistics', label: 'Instagram', isWhatsApp: false },
-    { Icon: Linkedin, href: 'https://www.linkedin.com/company/triways-logistcs-company/', label: 'LinkedIn', isWhatsApp: false },
-    { Icon: null, href: whatsappUrl, label: 'WhatsApp', isWhatsApp: true },
-  ];
-
-  const LangSwitcher = ({ dark = false }: { dark?: boolean }) => (
+  return (
     <div
       className={`flex items-center gap-0.5 p-1 rounded-full ${
         dark
@@ -89,6 +54,43 @@ export default function Navbar() {
       ))}
     </div>
   );
+};
+
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const pathname = usePathname();
+  const isMobileMenuOpen = mobileMenuPath === pathname;
+  const { lang } = useLang();
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+
+  const isHome = pathname === '/';
+  const isOverHero = isHome && !isScrolled;
+  const isActive = (path: string) => pathname === path;
+  const navData = translations[lang].nav;
+
+  const { number, message } = translations[lang].hero.whatsapp;
+  const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+
+  const navLinks = [
+    { path: '/', label: navData.home },
+    { path: '/qui-sommes-nous', label: navData.about },
+    { path: '/services', label: navData.services },
+    { path: '/contact', label: navData.contact },
+  ];
+
+  const socialLinks = [
+    { Icon: Instagram, href: 'https://www.instagram.com/triways_logistics', label: 'Instagram', isWhatsApp: false },
+    { Icon: Linkedin, href: 'https://www.linkedin.com/company/triways-logistcs-company/', label: 'LinkedIn', isWhatsApp: false },
+    { Icon: null, href: whatsappUrl, label: 'WhatsApp', isWhatsApp: true },
+  ];
+
 
   return (
     <>
@@ -137,6 +139,7 @@ export default function Navbar() {
                 <Link
                   key={link.path}
                   href={link.path}
+                        onClick={() => setMobileMenuPath(null)}
                   className={`relative text-[13px] font-medium tracking-wide transition-colors duration-300 ${
                     isScrolled || !isHome
                       ? isActive(link.path) ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600'
@@ -162,7 +165,7 @@ export default function Navbar() {
             {/* ── Desktop Right: Lang Switcher + CTA ── */}
             <div className="hidden lg:flex items-center gap-3">
               <LangSwitcher dark={isScrolled || !isHome} />
-              <Link href="/contact">
+              <Link href="/contact" onClick={() => setMobileMenuPath(null)}>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -179,7 +182,7 @@ export default function Navbar() {
 
             {/* ── Mobile Hamburger ── */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => setMobileMenuPath(isMobileMenuOpen ? null : pathname)}
               className={`lg:hidden p-2 rounded-lg transition-colors ${
                 isScrolled || !isHome
                   ? 'text-slate-900 hover:bg-slate-100'
@@ -204,7 +207,7 @@ export default function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={() => setMobileMenuPath(null)}
             />
 
             <motion.div
@@ -244,6 +247,7 @@ export default function Navbar() {
                     >
                       <Link
                         href={link.path}
+                        onClick={() => setMobileMenuPath(null)}
                         className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium tracking-wide transition-all ${
                           isActive(link.path)
                             ? 'bg-indigo-50 text-indigo-600 border-l-4 border-indigo-500'
@@ -277,7 +281,7 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile CTA */}
-                <Link href="/contact">
+                <Link href="/contact" onClick={() => setMobileMenuPath(null)}>
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}

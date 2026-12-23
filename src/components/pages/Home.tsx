@@ -56,15 +56,7 @@ function VideoSection() {
 
   // Auto-hide controls — only re-runs when play/drag state changes, NOT on every time update
   useEffect(() => {
-    if (!isPlaying) {
-      setShowControls(true);
-      return;
-    }
-
-    if (isDragging) {
-      setShowControls(true);
-      return;
-    }
+    if (!isPlaying || isDragging) return;
 
     const timer = setTimeout(() => {
       setShowControls(false);
@@ -206,7 +198,7 @@ function VideoSection() {
             {/* Controls Overlay */}
             <div
               className={`absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 transition-opacity duration-300 ${
-                showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                (showControls || !isPlaying || isDragging) ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
               {/* Top Bar */}

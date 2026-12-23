@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef } from "react";
-import { useScroll, useTransform, motion } from "motion/react";
+import { useScroll, useTransform, motion, type MotionValue } from "motion/react";
 
 export const ContainerScroll = ({
   titleComponent,
@@ -43,7 +43,7 @@ export const ContainerScroll = ({
   );
 };
 
-export const Header = ({ translate, titleComponent }: any) => {
+export const Header = ({ translate, titleComponent }: { translate: MotionValue<number>; titleComponent: React.ReactNode }) => {
   return (
     <motion.div
       style={{
@@ -61,9 +61,9 @@ export const Card = ({
   scale,
   children,
 }: {
-  rotate: any;
-  scale: any;
-  translate: any;
+  rotate: MotionValue<number>;
+  scale: MotionValue<number>;
+  translate: MotionValue<number>;
   children: React.ReactNode;
 }) => {
   return (

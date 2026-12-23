@@ -9,7 +9,7 @@ const customsImage = customsImageAsset.src;
 import consultingImageAsset from "@/assets/ss2.avif";
 const consultingImage = consultingImageAsset.src;
 import { useRef, useState } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Ship, Plane, Truck, Package, Globe, Anchor, ChevronDown } from "lucide-react";
 import { useLang } from "./LangContext";
@@ -71,7 +71,7 @@ const baseServicesPreview = [
 ];
 
 // Glass Card Component with Image Preview and Expandable Support
-const GlassCard = ({ service, index, learnMore }: { service: (typeof baseServicesPreview[0]) & { title: any; description: any }; index: number; learnMore: string }) => {
+const GlassCard = ({ service, index, learnMore }: { service: (typeof baseServicesPreview[0]) & { title: string; description: string }; index: number; learnMore: string }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -179,6 +179,7 @@ const GlassCard = ({ service, index, learnMore }: { service: (typeof baseService
           {/* CTA */}
           <Link
             href={`/services#service-${service.serviceId}`}
+            scroll={false}
             aria-label={`${learnMore}: ${service.title}`}
             className="inline-flex items-center gap-2 group/link mt-auto"
           >
@@ -213,17 +214,14 @@ export function ServicesPreview() {
   const { lang } = useLang();
   const servicesData = translations[lang].servicesPreview;
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
+
 
 
   // Build services with translations
   const servicesPreview = baseServicesPreview.map((service) => ({
     ...service,
-    title: servicesData[service.titleKey as keyof typeof servicesData],
-    description: servicesData[service.descriptionKey as keyof typeof servicesData],
+    title: servicesData[service.titleKey as 'transport' | 'customs' | 'consulting'],
+    description: servicesData[service.descriptionKey as 'transportDesc' | 'customsDesc' | 'consultingDesc'],
   }));
 
   const badgeText = servicesData.badge;

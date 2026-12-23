@@ -90,7 +90,7 @@ ${formData.message}`;
     { icon: Clock,  label: t.info[5]?.label || 'Hours',    value: t.info[5]?.value || '' },
   ];
 
-  const transportOptionsWithIcons = t.form.transportTypes.map((opt: any, i: number) => ({
+  const transportOptionsWithIcons = t.form.transportTypes.map((opt, i: number) => ({
     ...opt,
     icon: [Ship, Plane, Truck][i],
   }));
@@ -439,7 +439,7 @@ ${formData.message}`;
                                 onValueChange={(value) => setFormData({ ...formData, transportType: value })}
                                 className="grid grid-cols-1 sm:grid-cols-3 gap-3"
                               >
-                                {transportOptionsWithIcons.map((option: any) => (
+                                {transportOptionsWithIcons.map((option) => (
                                   <motion.div key={option.id} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                                     <label
                                       htmlFor={option.id}

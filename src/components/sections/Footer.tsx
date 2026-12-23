@@ -32,7 +32,7 @@ export function Footer() {
   const footerData = translations[lang].footer;
 
   const footerLinks = footerData.links;
-  const contactInfo = footerData.info.map((item: any) => ({
+  const contactInfo = footerData.info.map((item) => ({
     ...item,
     icon: iconMap[item.icon as keyof typeof iconMap],
   }));
@@ -286,7 +286,7 @@ export function Footer() {
                 <div className="footer-divider" />
               </div>
               <ul className="footer-link-list">
-                {footerLinks.services.map((link: any) => (
+                {footerLinks.services.map((link) => (
                   <li key={link.name}>
                     <Link href={link.to} className="footer-link">{link.name}</Link>
                   </li>
@@ -301,7 +301,7 @@ export function Footer() {
                 <div className="footer-divider" />
               </div>
               <ul className="footer-link-list">
-                {footerLinks.company.map((link: any) => (
+                {footerLinks.company.map((link) => (
                   <li key={link.name}>
                     <Link href={link.to} className="footer-link">{link.name}</Link>
                   </li>
@@ -316,16 +316,12 @@ export function Footer() {
                 <div className="footer-divider" />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {contactInfo.map((item: any, index: number) => (
+                {contactInfo.map((item, index: number) => (
                   <div key={index} className="footer-contact-item">
                     <div className="footer-contact-icon">
                       <item.icon size={15} color="#3b82f6" />
                     </div>
-                    {item.href ? (
-                      <a href={item.href} className="footer-contact-text">{item.text}</a>
-                    ) : (
-                      <span className="footer-contact-text">{item.text}</span>
-                    )}
+                    <span className="footer-contact-text">{item.text}</span>
                   </div>
                 ))}
               </div>

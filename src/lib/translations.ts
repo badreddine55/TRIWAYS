@@ -839,12 +839,12 @@ export const translations = {
   },
 };
 
-export const getTranslation = (lang: Language, key: string): any => {
+export const getTranslation = (lang: Language, key: string): unknown => {
   const keys = key.split('.');
-  let value: any = translations[lang];
+  let value: unknown = translations[lang];
   for (const k of keys) {
     if (value && typeof value === 'object' && k in value) {
-      value = value[k];
+      value = (value as Record<string, unknown>)[k];
     } else {
       return key;
     }

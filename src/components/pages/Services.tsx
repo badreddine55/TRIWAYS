@@ -14,7 +14,7 @@ import { translations } from '@/lib/translations';
 
 // --- Components ---
 
-function TickerStrip({ services, cities }: { services: string[]; cities: any[] }) {
+function TickerStrip({ services, cities }: { services: string[]; cities: Array<{ name: string; flag: string; country: string }> }) {
   const structuredItems: Array<{ type: string; text?: string; name?: string; flag?: string; country?: string }> = [];
   services.forEach((service: string, i: number) => {
     structuredItems.push({ type: 'service', text: service });
@@ -85,7 +85,7 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
   const hasSubsections = service.subsections && service.subsections.length > 0;
   const handleSubsectionClick = (sub: NonNullable<ServiceItem['subsections']>[number]) => {
     const id = sub.action?.state.openServiceId ?? '01';
-    window.location.hash = `service-${id}`;
+    window.history.pushState(null, '', `#service-${id}`);
     window.dispatchEvent(new Event('triways:navigate'));
   };
 
@@ -302,8 +302,9 @@ function ServiceAccordion({ service, isOpen, onToggle }: { service: ServiceItem;
 function ServiceList({ items }: { items: ServiceItem[] }) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
   useEffect(() => {
-    const syncSelection = () => {
-      const match = window.location.hash.match(/^#service-(01|02|03)$/);
+    const syncSelection = (event?: Event) => {
+      const hash = event instanceof CustomEvent ? event.detail.hash : window.location.hash;
+      const match = hash.match(/^#service-(01|02|03)$/);
       setOpenId(match?.[1] ?? items[0]?.id ?? null);
     };
     syncSelection();
@@ -473,7 +474,7 @@ export default function Services() {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-            {data.processSteps.map((step: any, index: number) => (
+            {data.processSteps.map((step, index: number) => (
               <motion.div 
                 key={step.number} 
                 initial={false} 

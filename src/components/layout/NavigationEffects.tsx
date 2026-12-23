@@ -19,7 +19,7 @@ export default function NavigationEffects() {
       // Next handles route navigation; same-route links also reset accordion/scroll state.
       if (destination.pathname === window.location.pathname) {
         requestAnimationFrame(() => {
-          window.dispatchEvent(new Event('triways:navigate'));
+          window.dispatchEvent(new CustomEvent('triways:navigate', { detail: { hash: destination.hash } }));
           if (!destination.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         });
       }

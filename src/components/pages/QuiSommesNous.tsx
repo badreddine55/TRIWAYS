@@ -49,7 +49,7 @@ const galleryImage23 = galleryImage23Asset.src;
 import galleryImage24Asset from '@/assets/gallery/WhatsApp Image 2026-04-21 at 8.48.02 PM.jpeg';
 const galleryImage24 = galleryImage24Asset.src;
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useSyncExternalStore } from 'react';
 import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
 import { useLang } from '@/components/sections/LangContext';
@@ -84,8 +84,8 @@ const GlassBadge = ({ children, icon: Icon }: { children: React.ReactNode; icon?
   </motion.span>
 );
 
-const GlassButton = ({ children, to, onClick, variant = 'primary' }: {
-  children: React.ReactNode; to?: string; onClick?: () => void; variant?: 'primary' | 'secondary';
+const GlassButton = ({ children, href, onClick, variant = 'primary' }: {
+  children: React.ReactNode; href?: string; onClick?: () => void; variant?: 'primary' | 'secondary';
 }) => {
   const content = (
     <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={onClick}
@@ -100,7 +100,7 @@ const GlassButton = ({ children, to, onClick, variant = 'primary' }: {
       </span>
     </motion.button>
   );
-  return to ? <Link href={to}>{content}</Link> : content;
+  return href ? <Link href={href}>{content}</Link> : content;
 };
 
 // ── Gallery images ───────────────────────────────────────────────────────────
@@ -133,17 +133,16 @@ const galleryImages = [
 
 // ── Animation Utilities ───────────────────────────────────────────────────────
 
-const useReducedMotion = () => {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-  return reduced;
+const subscribeReducedMotion = (onChange: () => void) => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
 };
+const useReducedMotion = () => useSyncExternalStore(
+  subscribeReducedMotion,
+  () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  () => false,
+);
 
 // ── Sections (Redesigned with Home Page Colors) ───────────────────────────────
 
