@@ -4,7 +4,7 @@ Updated: 23 December 2026. Read this file first, then `seo/SEO-PROGRESS.md` and 
 
 ## Current status
 
-Step 1 was approved. Step 2 migration was implemented in commit `73a00a1` and its remaining browser, accessibility, dependency and documentation work was completed on local branch `codex/step-2-verification`. Step 3 remains pending explicit user approval.
+Step 1 was approved. Step 2 migration and verification were completed on branch `codex/step-2-verification`, which has been pushed to GitHub. The full Linux production and Chromium workflow passed on commit `d9f26b3`. Step 3 remains pending explicit user approval.
 
 Repository: https://github.com/badreddine55/TRIWAYS
 Baseline before migration: `c1e2ab7`. The `main` and `origin/codex/nextjs-migration` refs both pointed to `73a00a1` at the start of Step 2 verification.
@@ -57,11 +57,15 @@ Verification on macOS with Node 24.24.0, npm 11.21.3, and Playwright Chromium:
 - Desktop/mobile visual review compared the production Next.js site against a freshly rebuilt Vite reference from `c1e2ab7` at 1440×900 and 375×812. Page widths, total page heights, section heights, images, typography and overall composition matched at both sizes. The Next page reveals important content immediately, correcting the old scroll-triggered visibility behavior. Animated elements and responsive image encoding can vary by capture timing; this is a visual comparison, not a pixel-level equivalence assertion.
 - GitHub Actions workflow runs 51320653094 and 51320652833 passed on the prior `73a00a1` checkpoint. GitHub accepted the existing SSH identity after it was loaded from the macOS Keychain. Repository-local SSH configuration now selects that identity and uses the Keychain and agent. The full Step 2 branch was pushed successfully.
 - The first expanded GitHub run [51356314713](https://github.com/badreddine55/TRIWAYS/actions/runs/51356314713) passed install, lint, build, type checking, standalone packaging and the production smoke tests. The Chromium test timed out while seeking forward in the video. Synchronizing the media duration when metadata is already loaded and reading the live video duration when seeking fixes the metadata timing dependency. The browser test also verifies that the seek slider has the actual video duration.
-- The same CI run warned that checkout and setup-node v4 target deprecated Node 20. Both actions have been updated to v7 with Node 24 support. The revised workflow must pass before Step 3 starts.
+- The same CI run warned that checkout and setup-node v4 target deprecated Node 20. Both actions have been updated to v7 with Node 24 support.
+- The corrected workflow [51357067436](https://github.com/badreddine55/TRIWAYS/actions/runs/51357067436) passed on commit `d9f26b3`. Every build, production and desktop/mobile Chromium test passed on the Linux runner. The remote npm installation reported zero known vulnerabilities, and the Node 20 action warning was resolved. The same revised suite passed locally on macOS.
 
-The build emits two non-blocking warnings for the existing `ss1.avif` and `ss2.avif` imports because Turbopack emits the original files without build-time encoding. These were visually checked and loaded during browser testing. No Lighthouse or Core Web Vitals score was measured.
+## Remaining issues and planned work
 
-Step 2 preserves the existing visible page copy, including the historical English gallery caption. Contact still lacks an H1 and retains the existing mailto form. Address those in the approved SEO/contact phase.
+- No known Step 2 test failures remain. Both the local and GitHub verification suites passed.
+- The build emits two non-blocking warnings for the existing `ss1.avif` and `ss2.avif` imports because Turbopack emits the original files without build-time encoding. These files loaded successfully in the remote and local browser tests and were visually checked. No Lighthouse or Core Web Vitals score was measured.
+
+- Step 2 preserves the existing visible page copy, including the historical English gallery caption. Contact still lacks an H1 and retains the existing mailto form. Address those in the approved SEO/contact phase.
 
 ## Next action
 

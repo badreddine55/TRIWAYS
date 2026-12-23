@@ -4,7 +4,7 @@ Date: 10 November 2026. Status: **Awaiting owner approval. No website code chang
 
 ## Migration checkpoint — 23 December 2026
 
-Step 1 was approved and Step 2 of the Next.js App Router migration has been implemented and verified locally. Build, lint, TypeScript, standalone packaging, production and desktop/mobile Chromium tests pass. The four existing routes are prerendered and the French service descriptions are present in server-generated HTML. The gallery assets are unchanged. See [the conversation handoff](../docs/CONVERSATION-HANDOFF.md) for technical evidence and the remaining approval gate.
+Step 1 was approved and Step 2 of the Next.js App Router migration has been implemented, verified locally and pushed to `codex/step-2-verification`. Build, lint, TypeScript, standalone packaging, production and desktop/mobile Chromium tests pass locally and on [GitHub Actions](https://github.com/badreddine55/TRIWAYS/actions/runs/51357067436). The four existing routes are prerendered and the French service descriptions are present in server-generated HTML. The gallery assets are unchanged. See [the conversation handoff](../docs/CONVERSATION-HANDOFF.md) for technical evidence, remaining issues and the approval gate.
 
 Step 3 (technical SEO, verified company data, contact delivery and the VM hosting guide) requires explicit owner approval. Phase 0 below records the original Vite site audit and provisional keyword ownership plan. Its keyword scores, research evidence, and page-by-page approval checklist are still pending. Search Console metrics remain **No data**.
 
